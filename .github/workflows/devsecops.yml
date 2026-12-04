@@ -64,3 +64,27 @@ jobs:
           format: table
           severity: CRITICAL
           exit-code: '1'
+
+      - name: Check AWS CLI
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: aws --version
+
+      - name: Login to AWS ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-southeast-2
+        run: |
+          aws ecr get-login-password --region ap-southeast-2 |
+            docker login --username AWS --password-stdin \
+              991602691755.dkr.ecr.ap-southeast-2.amazonaws.com
+
+      - name: Push Docker image to AWS ECR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag student-management:${{ github.sha }} \
+            991602691755.dkr.ecr.ap-southeast-2.amazonaws.com/student-management:${{ github.sha }}
+
+          docker push \
+            991602691755.dkr.ecr.ap-southeast-2.amazonaws.com/student-management:${{ github.sha }}
