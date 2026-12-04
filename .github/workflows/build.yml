@@ -1,0 +1,38 @@
+
+name: Spring Boot Build and Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run Maven tests and package
+        run: mvn -B clean package
+
+      - name: Build Docker image
+        run: docker build -t student-management:latest .
+
+      - name: Save Docker image
+        run: docker save student-management:latest | gzip > student-management-image.tar.gz
+
+      - name: Upload Docker image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-management-docker-image
+          path: student-management-image.tar.gz
+          retention-days: 1
