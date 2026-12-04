@@ -17,12 +17,16 @@ public class StudentController {
         this.repository = repository;
     }
 
-    // CREATE: Add a new student
+    // CREATE: Add a new student using DTO
     @PostMapping
     public ResponseEntity<Student> createStudent(
-            @RequestBody Student student) {
+            @RequestBody StudentRequest request) {
 
-        student.setId(null);
+        Student student = new Student();
+        student.setName(request.name());
+        student.setEmail(request.email());
+        student.setCourse(request.course());
+
         Student saved = repository.save(student);
 
         return ResponseEntity
@@ -43,22 +47,28 @@ public class StudentController {
 
         return repository.findById(id)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() ->
+                        ResponseEntity.notFound().build());
     }
 
-    // UPDATE: Update an existing student
+    // UPDATE: Update an existing student using DTO
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable Long id,
-            @RequestBody Student details) {
+            @RequestBody StudentRequest request) {
 
         return repository.findById(id).map(student -> {
-            student.setName(details.getName());
-            student.setEmail(details.getEmail());
-            student.setCourse(details.getCourse());
 
-            return ResponseEntity.ok(repository.save(student));
-        }).orElseGet(() -> ResponseEntity.notFound().build());
+            student.setName(request.name());
+            student.setEmail(request.email());
+            student.setCourse(request.course());
+
+            Student updated = repository.save(student);
+
+            return ResponseEntity.ok(updated);
+
+        }).orElseGet(() ->
+                ResponseEntity.notFound().build());
     }
 
     // DELETE: Remove a student
@@ -71,6 +81,7 @@ public class StudentController {
         }
 
         repository.deleteById(id);
+
         return ResponseEntity.noContent().build();
     }
 }
